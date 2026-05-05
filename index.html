@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>J.A.R.V.I.S</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cyan: #00f5ff;
+      --cyan-dim: #00b8c4;
+      --bg: #0a0e14;
+      --bg2: #0d1219;
+      --bg3: #111820;
+      --border: rgba(0,245,255,0.2);
+      --border-bright: rgba(0,245,255,0.5);
+      --text: #c8f0f5;
+      --text-dim: #4a7a82;
+      --amber: #ffaa00;
+      --green: #00ff88;
+      --red: #ff3355;
+    }
+
+    html, body {
+      height: 100%;
+      background: #060a0f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Share Tech Mono', monospace;
+      color: var(--text);
+    }
+
+    .jarvis-wrap {
+      width: 100%;
+      max-width: 860px;
+      min-height: 580px;
+      background: var(--bg);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      margin: 24px;
+    }
+
+    .scan-line {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+      animation: scan 4s linear infinite;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    @keyframes scan {
+      0%   { top: 0%;   opacity: 1; }
+      100% { top: 100%; opacity: 0.3; }
+    }
+
+    /* HEADER */
+    .header {
+      padding: 20px 28px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg2);
+      flex-shrink: 0;
+    }
+
+    .logo {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 10px;
+      color: var(--cyan);
+      text-shadow: 0 0 24px rgba(0,245,255,0.55);
+    }
+
+    .logo span { color: rgba(0,245,255,0.35); font-weight: 300; }
+
+    .status-row { display: flex; gap: 18px; align-items: center; }
+
+    .status-dot {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 11px; color: var(--text-dim); letter-spacing: 1px;
+    }
+
+    .dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    .dot.online { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+    .dot.ready  { background: var(--green); box-shadow: 0 0 8px var(--green); animation-delay: 0.5s; }
+
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.35} }
+
+    /* BODY GRID */
+    .body {
+      display: grid;
+      grid-template-columns: 1fr 280px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    /* MAIN COL */
+    .main-col {
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .terminal {
+      flex: 1;
+      padding: 20px 24px;
+      overflow-y: auto;
+      min-height: 280px;
+    }
+
+    .term-label {
+      font-size: 10px; color: var(--text-dim);
+      letter-spacing: 2px; margin-bottom: 14px;
+    }
+
+    .messages { display: flex; flex-direction: column; gap: 10px; }
+
+    .msg {
+      display: flex; gap: 10px;
+      align-items: flex-start;
+      animation: fadeIn 0.35s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg-tag {
+      font-size: 10px; font-weight: 600; letter-spacing: 1px;
+      padding: 2px 8px; border-radius: 3px;
+      white-space: nowrap; margin-top: 2px; flex-shrink: 0;
+    }
+
+    .msg-tag.jarvis { background: rgba(0,245,255,0.1); color: var(--cyan); border: 1px solid var(--border); }
+    .msg-tag.user   { background: rgba(255,170,0,0.1); color: var(--amber); border: 1px solid rgba(255,170,0,0.3); }
+
+    .msg-text { font-size: 13px; color: var(--text); line-height: 1.65; }
+
+    .input-area {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--bg2);
+      display: flex; gap: 10px; align-items: center;
+      flex-shrink: 0;
+    }
+
+    .prompt-symbol { color: var(--cyan); font-size: 15px; }
+
+    .cmd-input {
+      flex: 1; background: transparent; border: none; outline: none;
+      color: var(--text); font-family: 'Share Tech Mono', monospace;
+      font-size: 13px; caret-color: var(--cyan);
+    }
+
+    .cmd-input::placeholder { color: var(--text-dim); }
+
+    .send-btn {
+      background: rgba(0,245,255,0.08);
+      border: 1px solid var(--border-bright);
+      color: var(--cyan);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px; letter-spacing: 1px;
+      padding: 6px 16px; border-radius: 4px;
+      cursor: pointer; transition: background 0.2s;
+    }
+
+    .send-btn:hover { background: rgba(0,245,255,0.2); }
+
+    /* SIDE COL */
+    .side-col { display: flex; flex-direction: column; overflow-y: auto; }
+
+    .side-section {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .section-label {
+      font-size: 10px; color: var(--text-dim);
+      letter-spacing: 2px; margin-bottom: 12px;
+    }
+
+    /* STATS */
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .stat-card {
+      background: var(--bg3); border: 1px solid var(--border);
+      border-radius: 6px; padding: 10px 12px;
+    }
+
+    .stat-val {
+      font-size: 22px; font-family: 'Rajdhani', sans-serif;
+      font-weight: 700; color: var(--cyan);
+    }
+
+    .stat-val.amber { color: var(--amber); }
+    .stat-val.green { color: var(--green); }
+    .stat-lbl { font-size: 9px; color: var(--text-dim); letter-spacing: 2px; margin-top: 2px; }
+
+    /* PLATFORMS */
+    .platforms { display: flex; flex-direction: column; gap: 8px; }
+
+    .platform-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 12px; background: var(--bg3);
+      border-radius: 6px; border: 1px solid var(--border);
+      cursor: pointer; transition: border-color 0.2s;
+    }
+
+    .platform-row:hover { border-color: var(--border-bright); }
+
+    .plat-left { display: flex; align-items: center; gap: 10px; }
+
+    .plat-icon {
+      width: 28px; height: 28px; border-radius: 6px;
+      display: flex; align-items: center; justify-content: center; font-size: 14px;
+    }
+
+    .plat-icon.discord { background: rgba(88,101,242,0.2); }
+    .plat-icon.steam   { background: rgba(27,40,56,0.5); border: 1px solid rgba(255,255,255,0.08); }
+    .plat-icon.riot    { background: rgba(210,40,40,0.2); }
+
+    .plat-name { font-size: 12px; color: var(--text); letter-spacing: 1px; }
+    .plat-sub  { font-size: 9px; color: var(--text-dim); margin-top: 1px; }
+
+    .plat-badge { font-size: 9px; padding: 2px 7px; border-radius: 10px; letter-spacing: 1px; }
+    .plat-badge.active { background: rgba(0,255,136,0.1); color: var(--green); border: 1px solid rgba(0,255,136,0.3); }
+    .plat-badge.idle   { background: rgba(255,170,0,0.1); color: var(--amber); border: 1px solid rgba(255,170,0,0.3); }
+
+    /* OPERATOR PANEL */
+    .user-panel {
+      background: var(--bg3); border: 1px solid var(--border);
+      border-radius: 8px; padding: 14px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+
+    .user-info { display: flex; align-items: center; gap: 12px; }
+
+    .avatar {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: rgba(0,245,255,0.08);
+      border: 1px solid var(--border-bright);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 20px; font-weight: 700; color: var(--cyan);
+      flex-shrink: 0; transition: all 0.3s;
+    }
+
+    .user-details { flex: 1; min-width: 0; }
+
+    .user-name-display {
+      font-size: 14px; font-family: 'Rajdhani', sans-serif;
+      font-weight: 600; color: var(--cyan); letter-spacing: 1px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .user-role { font-size: 9px; color: var(--text-dim); letter-spacing: 2px; margin-top: 2px; }
+
+    .name-input-row { display: flex; gap: 8px; align-items: center; }
+
+    .name-field {
+      flex: 1; background: var(--bg2);
+      border: 1px solid var(--border); border-radius: 4px;
+      color: var(--text); font-family: 'Share Tech Mono', monospace;
+      font-size: 11px; padding: 6px 10px; outline: none;
+      caret-color: var(--cyan); transition: border-color 0.2s;
+    }
+
+    .name-field:focus { border-color: var(--border-bright); }
+    .name-field::placeholder { color: var(--text-dim); }
+
+    .confirm-btn {
+      background: rgba(0,245,255,0.1);
+      border: 1px solid var(--border-bright);
+      color: var(--cyan); font-family: 'Share Tech Mono', monospace;
+      font-size: 10px; letter-spacing: 1px;
+      padding: 6px 12px; border-radius: 4px;
+      cursor: pointer; transition: background 0.2s; white-space: nowrap;
+    }
+
+    .confirm-btn:hover { background: rgba(0,245,255,0.22); }
+
+    /* FOOTER */
+    .footer {
+      padding: 8px 24px; border-top: 1px solid var(--border);
+      background: var(--bg2); display: flex;
+      justify-content: space-between; align-items: center;
+      flex-shrink: 0;
+    }
+
+    .footer-text { font-size: 9px; color: var(--text-dim); letter-spacing: 2px; }
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    /* RESPONSIVE */
+    @media (max-width: 620px) {
+      .body { grid-template-columns: 1fr; }
+      .main-col { border-right: none; border-bottom: 1px solid var(--border); }
+      .side-col { max-height: 340px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="jarvis-wrap">
+  <div class="scan-line"></div>
+
+  <div class="header">
+    <div class="logo">J<span>.</span>A<span>.</span>R<span>.</span>V<span>.</span>I<span>.</span>S</div>
+    <div class="status-row">
+      <div class="status-dot"><div class="dot online"></div> ONLINE</div>
+      <div class="status-dot"><div class="dot ready"></div> READY</div>
+    </div>
+  </div>
+
+  <div class="body">
+    <div class="main-col">
+      <div class="terminal">
+        <div class="term-label">// command_interface</div>
+        <div class="messages" id="msgs">
+          <div class="msg">
+            <span class="msg-tag jarvis">JARVIS</span>
+            <span class="msg-text">Hello. I am JARVIS — Just A Rather Very Intelligent System. All systems nominal. Awaiting your command.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="input-area">
+        <span class="prompt-symbol">&gt;</span>
+        <input class="cmd-input" id="cmd" placeholder="enter command..." autocomplete="off" />
+        <button class="send-btn" onclick="sendCmd()">EXECUTE</button>
+      </div>
+    </div>
+
+    <div class="side-col">
+      <div class="side-section">
+        <div class="section-label">// system_stats</div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-val amber" id="msg-count">0</div>
+            <div class="stat-lbl">MESSAGES</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val green">98%</div>
+            <div class="stat-lbl">UPTIME</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="side-section">
+        <div class="section-label">// active_platforms</div>
+        <div class="platforms">
+          <div class="platform-row">
+            <div class="plat-left">
+              <div class="plat-icon discord">💬</div>
+              <div>
+                <div class="plat-name">DISCORD</div>
+                <div class="plat-sub">send: message</div>
+              </div>
+            </div>
+            <span class="plat-badge active">ACTIVE</span>
+          </div>
+          <div class="platform-row">
+            <div class="plat-left">
+              <div class="plat-icon steam">🎮</div>
+              <div>
+                <div class="plat-name">STEAM</div>
+                <div class="plat-sub">game status</div>
+              </div>
+            </div>
+            <span class="plat-badge active">ACTIVE</span>
+          </div>
+          <div class="platform-row">
+            <div class="plat-left">
+              <div class="plat-icon riot">⚔️</div>
+              <div>
+                <div class="plat-name">RIOT</div>
+                <div class="plat-sub">match data</div>
+              </div>
+            </div>
+            <span class="plat-badge idle">IDLE</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="side-section">
+        <div class="section-label">// operator</div>
+        <div class="user-panel">
+          <div class="user-info">
+            <div class="avatar" id="avatar">?</div>
+            <div class="user-details">
+              <div class="user-name-display" id="name-display">UNIDENTIFIED</div>
+              <div class="user-role">OPERATOR · CLEARANCE LVL 1</div>
+            </div>
+          </div>
+          <div class="name-input-row">
+            <input class="name-field" id="name-field" placeholder="enter your name..." maxlength="20" autocomplete="off" />
+            <button class="confirm-btn" onclick="confirmName()">SET</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span class="footer-text">JARVIS v2.0 · PERSONAL AI AGENT · POWERED BY N8N</span>
+    <span class="footer-text" id="clock"></span>
+  </div>
+</div>
+
+<script>
+  const responses = [
+    "Understood. Processing your request now.",
+    "Query received. Analyzing parameters...",
+    "Affirmative. Routing through the n8n pipeline.",
+    "Acknowledged. Connecting to active platforms.",
+    "Command logged. Discord notification dispatched.",
+    "Running inference via OpenAI model. Stand by.",
+    "Task complete. All systems nominal.",
+    "Negative. That command requires elevated permissions.",
+    "Scanning available data... response incoming.",
+    "Memory updated. Context retained for this session."
+  ];
+
+  let count = 0;
+  let userName = '';
+
+  function confirmName() {
+    const field = document.getElementById('name-field');
+    const val = field.value.trim();
+    if (!val) return;
+
+    userName = val.toUpperCase();
+    document.getElementById('name-display').textContent = userName;
+    document.getElementById('avatar').textContent = userName.charAt(0);
+    field.value = '';
+
+    appendMsg('jarvis', `Identity confirmed. Welcome, ${userName}. I am at your service.`);
+  }
+
+  document.getElementById('name-field').addEventListener('keydown', e => {
+    if (e.key === 'Enter') confirmName();
+  });
+
+  function appendMsg(type, text) {
+    const msgs = document.getElementById('msgs');
+    const div = document.createElement('div');
+    div.className = 'msg';
+    const label = type === 'jarvis' ? 'JARVIS' : (userName || 'USER');
+    div.innerHTML = `<span class="msg-tag ${type}">${label}</span><span class="msg-text">${text}</span>`;
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  function sendCmd() {
+    const input = document.getElementById('cmd');
+    const val = input.value.trim();
+    if (!val) return;
+
+    count++;
+    document.getElementById('msg-count').textContent = count;
+    appendMsg('user', val);
+    input.value = '';
+
+    setTimeout(() => {
+      const r = responses[Math.floor(Math.random() * responses.length)];
+      const suffix = userName ? `, ${userName}.` : '.';
+      appendMsg('jarvis', r.replace(/\.$/, suffix));
+    }, 600);
+  }
+
+  document.getElementById('cmd').addEventListener('keydown', e => {
+    if (e.key === 'Enter') sendCmd();
+  });
+
+  function updateClock() {
+    document.getElementById('clock').textContent = new Date().toLocaleTimeString('en-GB');
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+</script>
+
+</body>
+</html>
